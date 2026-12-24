@@ -1,7 +1,7 @@
 interface:
   display_name: 电吹管扒谱与伴奏
   short_description: 从歌曲录音提取单声部人声与器乐旋律，生成电吹管简谱、可编辑乐谱及等长的人声和伴奏 MP3
-  default_prompt: 请用 $ewi-score 将上传的歌曲转成全曲电吹管独奏谱，保留前奏、间奏与应答，附与原曲等长的人声和去人声伴奏 MP3。
+  default_prompt: 请用 $ewi-score 将上传的歌曲转成全曲电吹管独奏谱，保留前奏、间奏与应答，附与原曲等长的人声和去人声伴奏 MP3 及 WindScore 精准对拍 JSON。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

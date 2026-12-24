@@ -9,7 +9,7 @@ description: 将用户提供的歌曲录音扒成适合跟原伴奏吹奏的电�
 
 ## 交付约定
 
-默认交付同一版本的六份文件，曲名加用途作文件名。包括双色数字简谱 PDF、MusicXML 3.1、MuseScore 原生 MSCZ、单轨 MID、去人声伴奏 MP3 和全长独立人声 MP3。若只要人声谱，将器乐区改成等时值休止；若只要人声或伴奏音频，仅交付指定音轨。保留源文件。交付时说明实音调号、拍号、速度、音域、第一拍对应原曲时间、首个吹奏音和人声入口；明确哪些段落做了简化，哪些引擎实际验证过。
+默认交付同一版本的七份文件，曲名加用途作文件名。包括双色数字简谱 PDF、MusicXML 3.1、MuseScore 原生 MSCZ、单轨 MID、去人声伴奏 MP3、全长独立人声 MP3 和 WindScore 精准对拍 JSON。若只要人声谱，将器乐区改成等时值休止；若只要人声或伴奏音频，仅交付指定音轨。保留源文件。交付时说明实音调号、拍号、速度、音域、第一拍对应原曲时间、首个吹奏音和人声入口；明确哪些段落做了简化，哪些引擎实际验证过。
 
 ## 工具准备
 
@@ -39,7 +39,7 @@ CPU 示例适合 Linux。已有兼容硬件加速环境时优先使用。首次�
 3. 写曲目专用程序生成 draft.musicxml，这是需要实际完成的音乐判断步骤，候选 CSV 不能直接当乐谱。使用无命名空间 score-partwise、单 part、实音、单谱表，反复展开。写明 divisions、key/fifths/mode、time、clef、首拍速度与后续 sound tempo。每个 note 包含 pitch 或 rest、正 duration、voice 1、type、必要的 dot 和 staff 1。小节用有理数逐拍填满，休止保留逐拍 0，真正弱起用 implicit。跨小节同音同时写 tie 和 tied。每字对齐主唱起音，连唱用 slur，避免把器乐配上歌词。按用户音域标可选八度，未经说明不要改原音高。
 4. 器乐音在 note 上加 color="#006B64"，人声用默认深色。用 direction/words 写段名、原曲时间、轻滑入及颤音建议，breath-mark 标合理换气。不要用自定义 other-notation。保持独奏可吹，装饰音需写出实际时值供 MID 播放。
 
-## 3. 六份文件与回读验收
+## 3. 七份文件与回读验收
 
 ~~~sh
 python -B "$S/scripts/score.py" draft.musicxml final.musicxml
@@ -47,7 +47,10 @@ node "$S/scripts/native.cjs" final.musicxml final
 python -B "$S/scripts/score.py" draft.musicxml final.musicxml final.import.xml final.reopen.xml
 python -B "$S/scripts/midi.py" final.musicxml final.mid
 python -B "$S/scripts/jianpu.py" final.musicxml final.pdf "$OFFSET" "$DO_MIDI"
+python -B "$S/scripts/alignment.py" final.musicxml "曲名_精准对拍.json" "曲名_去人声伴奏.mp3" "原曲.mp3" "曲名_人声.mp3" --offset "$OFFSET" --observations observed.json
 ~~~
+
+制作底稿时保留量化前的真实起音。最终谱回读后建立 observed.json，键为最终谱起音 tick 的十进制字符串（四分音符 6720 tick，延音链只记首次），值为对应原录音的实测秒数。仅填核实过的点，没有实测记录时去掉 --observations observed.json，明确说明。器乐独奏可以只传原曲，有分轨时节奏轨放最前、主奏轨最后。仅提供同一时间轴的音频。先用重拍、主旋律和低频起音核实 OFFSET，不能默认 0。核对首拍、换段、尾声和低置信度区域，校准底稿与偏移后重新生成。若脚本报告观测点冲突，回查原曲和谱面，不能静默丢弃。交付时区分 observed 实测、onset 局部峰值候选、anchor 首拍、interpolated 推算。confidence 表示局部峰强或锚点标记，不代表准确率。endSec 是谱时值推算的结束上界，未实测音符释放。
 
 OFFSET 为谱面首拍在音频中的秒数，DO_MIDI 为简谱无点 1 的 MIDI 音高。小调按关系大调的 1 标记并写明主音。核对乐器移调设置，避免双重移调。
 
